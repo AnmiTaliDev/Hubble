@@ -24,6 +24,7 @@ kotlin {
             implementation(libs.compose.ui)
             implementation(libs.ktor.client.core)
             implementation(libs.serialization.json)
+            implementation(libs.markdown.renderer)
         }
         androidMain.dependencies {
             implementation(libs.ktor.client.okhttp)

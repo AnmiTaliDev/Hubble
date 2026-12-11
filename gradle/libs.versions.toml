@@ -5,6 +5,7 @@ android-gradle = "9.5.3"
 activity-compose = "1.13.0"
 ktor = "3.3.3"
 serialization = "1.9.0"
+markdown-renderer = "0.38.1"
 
 [libraries]
 primer-compose = { module = "dev.anmitali.primercompose:primer-compose" }
@@ -14,6 +15,7 @@ activity-compose = { module = "androidx.activity:activity-compose", version.ref 
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
 serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
+markdown-renderer = { module = "com.mikepenz:multiplatform-markdown-renderer", version.ref = "markdown-renderer" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "android-gradle" }
