@@ -48,7 +48,7 @@ fun SearchPane(
     val query = navigator.searchQuery
     if (query.isNotEmpty()) {
         Loading(results, { client.searchRepositories(query) }) { repositories ->
-            RepositoryList(client, repositories, listState, navigator.openRepository, onOpen = navigator::open)
+            RepositoryList(repositories, listState, navigator.openRepository, showOwner = true, onOpen = navigator::open)
         }
     }
 }

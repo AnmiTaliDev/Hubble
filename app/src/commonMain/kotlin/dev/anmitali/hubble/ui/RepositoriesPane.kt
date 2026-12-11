@@ -5,8 +5,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import dev.anmitali.hubble.Navigator
 import dev.anmitali.hubble.github.GitHubClient
 import dev.anmitali.hubble.github.Repository
@@ -23,6 +27,13 @@ fun RepositoriesPane(
     repositories: Remote<List<Repository>>,
     listState: LazyListState,
 ) {
+    val filterFocus = remember { FocusRequester() }
+    LaunchedEffect(navigator.filterFocusRequested) {
+        if (navigator.filterFocusRequested) {
+            filterFocus.requestFocus()
+            navigator.filterFocusRequested = false
+        }
+    }
     Row(
         modifier = Modifier.padding(PrimerTheme.spacing.space.sm),
         horizontalArrangement = Arrangement.spacedBy(PrimerTheme.spacing.space.xs),
@@ -31,7 +42,7 @@ fun RepositoriesPane(
         PrimerTextField(
             value = navigator.filter,
             onValueChange = { navigator.filter = it },
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).focusRequester(filterFocus),
             placeholder = "Find a repository",
             leadingIcon = Octicons.Search,
         )
@@ -40,6 +51,6 @@ fun RepositoriesPane(
     PrimerDivider()
     Loading(repositories, client::ownRepositories) { all ->
         val matching = all.filter { it.fullName.contains(navigator.filter.trim(), ignoreCase = true) }
-        RepositoryList(client, matching, listState, navigator.openRepository, onOpen = navigator::open)
+        RepositoryList(matching, listState, navigator.openRepository, showOwner = false, onOpen = navigator::open)
     }
 }

@@ -2,6 +2,8 @@ package dev.anmitali.hubble
 
 import androidx.compose.runtime.remember
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
@@ -17,13 +19,22 @@ fun main() = application {
         onCloseRequest = ::exitApplication,
         title = "Hubble",
         state = rememberWindowState(size = DpSize(1200.dp, 800.dp)),
-        onKeyEvent = { event ->
-            val goBack = event.type == KeyEventType.KeyDown && event.key == Key.Escape && navigator.canGoBack
-            if (goBack) navigator.back()
-            goBack
-        },
+        onKeyEvent = { event -> handleShortcut(event, navigator) },
     ) {
         val initialToken = remember { readToken() }
         App(navigator = navigator, initialToken = initialToken, onTokenChange = ::writeToken)
     }
+}
+
+private fun handleShortcut(event: KeyEvent, navigator: Navigator): Boolean {
+    if (event.type != KeyEventType.KeyDown) return false
+    if (event.key == Key.Escape && navigator.canGoBack) {
+        navigator.back()
+        return true
+    }
+    if (event.key == Key.K && event.isCtrlPressed) {
+        navigator.jumpToRepository()
+        return true
+    }
+    return false
 }

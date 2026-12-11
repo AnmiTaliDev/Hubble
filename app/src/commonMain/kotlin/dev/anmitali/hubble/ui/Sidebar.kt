@@ -21,7 +21,7 @@ import dev.anmitali.primercompose.icon.Octicons
 private val SIDEBAR_WIDTH = 208.dp
 
 @Composable
-fun Sidebar(selected: HomeTab, onSelect: (HomeTab) -> Unit) {
+fun Sidebar(selected: HomeTab, login: String?, issueCount: Int?, onSelect: (HomeTab) -> Unit) {
     Column(
         modifier = Modifier
             .width(SIDEBAR_WIDTH)
@@ -45,7 +45,13 @@ fun Sidebar(selected: HomeTab, onSelect: (HomeTab) -> Unit) {
         }
         HomeTab.entries.forEach { tab ->
             if (tab == HomeTab.Profile) Spacer(Modifier.weight(1f))
-            PrimerNavListItem(tab.title, tab.icon(), selected = tab == selected, onClick = { onSelect(tab) })
+            PrimerNavListItem(
+                title = if (tab == HomeTab.Profile) login ?: tab.title else tab.title,
+                icon = tab.icon(),
+                selected = tab == selected,
+                onClick = { onSelect(tab) },
+                count = if (tab == HomeTab.Issues) issueCount else null,
+            )
         }
     }
 }

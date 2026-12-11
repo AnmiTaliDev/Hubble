@@ -47,7 +47,7 @@ fun MetaText(text: String) {
 }
 
 @Composable
-private fun Language(language: String) {
+fun Language(language: String) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(PrimerTheme.spacing.space.xs),
         verticalAlignment = Alignment.CenterVertically,

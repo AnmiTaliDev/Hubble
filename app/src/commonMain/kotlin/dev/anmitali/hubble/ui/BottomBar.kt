@@ -22,7 +22,7 @@ fun BottomBar(selected: HomeTab, onSelect: (HomeTab) -> Unit) {
     Column(modifier = Modifier.fillMaxWidth().background(PrimerTheme.colorScheme.bgColorInset)) {
         PrimerDivider()
         Row(modifier = Modifier.fillMaxWidth()) {
-            HomeTab.entries.forEach { tab ->
+            listOf(HomeTab.Home, HomeTab.Repositories, HomeTab.Search).forEach { tab ->
                 val color = if (tab == selected) {
                     PrimerTheme.colorScheme.fgColorAccent
                 } else {

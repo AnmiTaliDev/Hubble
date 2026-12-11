@@ -22,9 +22,9 @@ import dev.anmitali.primercompose.component.PrimerIcon
 import dev.anmitali.primercompose.icon.Octicons
 
 @Composable
-fun IssueList(issues: List<Issue>, onOpen: (String) -> Unit) {
+fun IssueList(issues: List<Issue>, emptyText: String, onOpen: (String) -> Unit) {
     if (issues.isEmpty()) {
-        EmptyMessage("No open issues")
+        EmptyMessage(emptyText)
         return
     }
     PrimerBox(modifier = Modifier.fillMaxWidth()) {
@@ -36,12 +36,13 @@ fun IssueList(issues: List<Issue>, onOpen: (String) -> Unit) {
 }
 
 @Composable
-private fun IssueRow(issue: Issue, onClick: () -> Unit) {
+fun IssueRow(issue: Issue, onClick: () -> Unit) {
     PrimerActionRow(onClick = onClick) {
         Row(horizontalArrangement = Arrangement.spacedBy(PrimerTheme.spacing.space.sm)) {
+            val isPullRequest = issue.pullRequest != null
             PrimerIcon(
-                Octicons.IssueOpened,
-                contentDescription = "Open issue",
+                if (isPullRequest) Octicons.GitPullRequest else Octicons.IssueOpened,
+                contentDescription = if (isPullRequest) "Open pull request" else "Open issue",
                 modifier = Modifier.padding(top = PrimerTheme.spacing.space.xs),
                 tint = PrimerTheme.colorScheme.fgColorSuccess,
             )
@@ -58,8 +59,9 @@ private fun IssueRow(issue: Issue, onClick: () -> Unit) {
                         issue.labels.forEach { IssueLabelPill(it) }
                     }
                 }
+                val place = issue.repository?.let { "${it.fullName} " }.orEmpty()
                 val author = issue.user?.let { " by ${it.login}" }.orEmpty()
-                MetaText("#${issue.number} opened on ${issue.createdAt.substringBefore('T')}$author")
+                MetaText("$place#${issue.number} opened ${timeAgo(issue.createdAt)}$author")
             }
             if (issue.comments > 0) IconText(Octicons.Comment, issue.comments.toString())
         }

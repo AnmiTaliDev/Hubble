@@ -16,6 +16,8 @@ import dev.anmitali.primercompose.PrimerTheme
 import dev.anmitali.primercompose.component.PrimerButton
 import dev.anmitali.primercompose.component.PrimerSpinner
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 sealed interface LoadState<out T> {
     data object InProgress : LoadState<Nothing>
@@ -27,6 +29,22 @@ class Remote<T> {
     var state by mutableStateOf<LoadState<T>>(LoadState.InProgress)
     var version by mutableStateOf(0)
         private set
+
+    private val mutex = Mutex()
+
+    val value: T? get() = (state as? LoadState.Done)?.value
+
+    suspend fun load(request: suspend () -> T): Unit = mutex.withLock {
+        if (state is LoadState.Done) return@withLock
+        state = LoadState.InProgress
+        state = try {
+            LoadState.Done(request())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            LoadState.Failed(e.message ?: "Request failed")
+        }
+    }
 
     fun reload() {
         state = LoadState.InProgress
@@ -41,15 +59,7 @@ fun <T> Loading(
     content: @Composable (T) -> Unit,
 ) {
     LaunchedEffect(remote, remote.version) {
-        if (remote.state is LoadState.Done) return@LaunchedEffect
-        remote.state = LoadState.InProgress
-        remote.state = try {
-            LoadState.Done(load())
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            LoadState.Failed(e.message ?: "Request failed")
-        }
+        remote.load(load)
     }
 
     when (val current = remote.state) {
