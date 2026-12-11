@@ -13,7 +13,9 @@ import androidx.compose.ui.Modifier
 import dev.anmitali.hubble.github.Repository
 import dev.anmitali.primercompose.PrimerTheme
 import dev.anmitali.primercompose.component.PrimerActionRow
+import dev.anmitali.primercompose.component.PrimerIcon
 import dev.anmitali.primercompose.component.PrimerLabel
+import dev.anmitali.primercompose.icon.Octicons
 
 @Composable
 fun RepositoryList(
@@ -45,7 +47,7 @@ private fun RepositoryRow(repository: Repository, showOwner: Boolean) {
         horizontalArrangement = Arrangement.spacedBy(PrimerTheme.spacing.space.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        LetterTile(repository.name)
+        PrimerIcon(Octicons.Repo, contentDescription = null)
         Column(modifier = Modifier.weight(1f)) {
             AppText(
                 text = if (showOwner) repository.fullName else repository.name,

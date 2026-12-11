@@ -30,15 +30,9 @@ fun FileList(entries: List<ContentEntry>, onOpenDirectory: (String) -> Unit, onO
                     horizontalArrangement = Arrangement.spacedBy(PrimerTheme.spacing.space.md),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    val tint = if (entry.isDirectory) {
-                        PrimerTheme.colorScheme.fgColorAccent
-                    } else {
-                        PrimerTheme.colorScheme.fgColorMuted
-                    }
                     PrimerIcon(
                         icon = if (entry.isDirectory) Octicons.Directory else Octicons.File,
                         contentDescription = if (entry.isDirectory) "Directory" else "File",
-                        tint = tint,
                     )
                     AppText(entry.name, modifier = Modifier.weight(1f), maxLines = 1)
                 }

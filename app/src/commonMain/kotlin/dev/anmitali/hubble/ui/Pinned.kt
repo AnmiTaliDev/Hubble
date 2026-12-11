@@ -13,6 +13,7 @@ import dev.anmitali.hubble.github.GitHubClient
 import dev.anmitali.hubble.github.PinnedRepository
 import dev.anmitali.primercompose.PrimerTheme
 import dev.anmitali.primercompose.component.PrimerCard
+import dev.anmitali.primercompose.component.PrimerIcon
 import dev.anmitali.primercompose.icon.Octicons
 
 private const val WIDE_COLUMNS = 3
@@ -46,7 +47,7 @@ private fun PinnedCard(repository: PinnedRepository, modifier: Modifier, onOpen:
             horizontalArrangement = Arrangement.spacedBy(PrimerTheme.spacing.space.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            LetterTile(repository.name)
+            PrimerIcon(Octicons.Repo, contentDescription = null)
             AppText(repository.name, style = PrimerTheme.typography.title.small, maxLines = 1)
         }
         AppText(repository.description.orEmpty(), color = PrimerTheme.colorScheme.fgColorMuted, maxLines = 1)

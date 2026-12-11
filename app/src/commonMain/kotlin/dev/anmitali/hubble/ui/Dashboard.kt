@@ -19,6 +19,7 @@ import dev.anmitali.hubble.github.GitHubClient
 import dev.anmitali.hubble.github.Repository
 import dev.anmitali.primercompose.PrimerTheme
 import dev.anmitali.primercompose.component.PrimerButton
+import dev.anmitali.primercompose.component.PrimerIcon
 import dev.anmitali.primercompose.component.PrimerIconButton
 import dev.anmitali.primercompose.icon.Octicons
 
@@ -115,7 +116,7 @@ private fun RecentRow(repository: Repository, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(PrimerTheme.spacing.space.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        LetterTile(repository.name)
+        PrimerIcon(Octicons.Repo, contentDescription = null)
         Column {
             AppText(repository.name, style = PrimerTheme.typography.title.small, maxLines = 1)
             repository.pushedAt?.let { MetaText(timeAgo(it)) }
