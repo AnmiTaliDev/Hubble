@@ -36,6 +36,10 @@ The app requests the `read:user` and `repo` scopes. The `repo` scope is needed t
 
 The token is stored in `~/.config/hubble/token` on desktop and in private app preferences on Android.
 
+## Trademarks
+
+Hubble is not affiliated with, endorsed by, or supported by GitHub, Inc. "GitHub" and "Primer" are trademarks of GitHub, Inc., used here only to describe compatibility.
+
 ## Documentation
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for contribution guidelines.
