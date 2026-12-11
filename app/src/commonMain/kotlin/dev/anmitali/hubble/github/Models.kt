@@ -31,6 +31,7 @@ data class Repository(
     @SerialName("stargazers_count") val stars: Int = 0,
     @SerialName("forks_count") val forks: Int = 0,
     @SerialName("html_url") val htmlUrl: String,
+    @SerialName("updated_at") val updatedAt: String,
 )
 
 @Serializable
@@ -45,6 +46,15 @@ data class Issue(
     val user: Owner? = null,
     @SerialName("html_url") val htmlUrl: String,
     @SerialName("pull_request") val pullRequest: JsonElement? = null,
+    @SerialName("created_at") val createdAt: String,
+    val comments: Int = 0,
+    val labels: List<IssueLabel> = emptyList(),
+)
+
+@Serializable
+data class IssueLabel(
+    val name: String,
+    val color: String,
 )
 
 @Serializable
