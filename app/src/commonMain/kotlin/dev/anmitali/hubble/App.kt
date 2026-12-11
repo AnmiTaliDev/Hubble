@@ -12,7 +12,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import dev.anmitali.hubble.github.GitHubClient
 import dev.anmitali.hubble.ui.HomeScreen
-import dev.anmitali.hubble.ui.RepositoryScreen
 import dev.anmitali.hubble.ui.SignInScreen
 import dev.anmitali.primercompose.PrimerTheme
 import io.ktor.client.HttpClient
@@ -42,12 +41,7 @@ fun App(
                     SignInScreen(http = http, onSignedIn = ::changeToken)
                 } else {
                     val client = remember(currentToken) { GitHubClient(http, currentToken) { changeToken(null) } }
-                    val repository = navigator.openRepository
-                    if (repository == null) {
-                        HomeScreen(client = client, navigator = navigator, onSignOut = { changeToken(null) })
-                    } else {
-                        RepositoryScreen(client = client, fullName = repository, onBack = navigator::back)
-                    }
+                    HomeScreen(client = client, navigator = navigator, onSignOut = { changeToken(null) })
                 }
             }
         }

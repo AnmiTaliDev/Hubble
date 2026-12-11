@@ -70,12 +70,13 @@ fun SignInScreen(http: HttpClient, onSignedIn: (String) -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         PrimerIcon(
-            Octicons.MarkGithub,
+            Octicons.Telescope,
             contentDescription = null,
             tint = PrimerTheme.colorScheme.fgColorDefault,
             size = 48.dp,
         )
         AppText("Sign in to Hubble", style = PrimerTheme.typography.subtitle)
+        MetaText("Unofficial client for GitHub")
 
         PrimerCard(modifier = Modifier.widthIn(max = 320.dp).fillMaxWidth()) {
             val currentCode = code

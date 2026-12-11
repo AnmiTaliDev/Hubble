@@ -12,11 +12,19 @@ enum class HomeTab(val title: String) {
 
 class Navigator {
     var tab by mutableStateOf(HomeTab.Repositories)
+        private set
+    var filter by mutableStateOf("")
+    var searchInput by mutableStateOf("")
     var searchQuery by mutableStateOf("")
     var openRepository by mutableStateOf<String?>(null)
         private set
 
     val canGoBack: Boolean get() = openRepository != null
+
+    fun select(target: HomeTab) {
+        tab = target
+        openRepository = null
+    }
 
     fun open(fullName: String) {
         openRepository = fullName
@@ -28,6 +36,8 @@ class Navigator {
 
     fun reset() {
         tab = HomeTab.Repositories
+        filter = ""
+        searchInput = ""
         searchQuery = ""
         openRepository = null
     }

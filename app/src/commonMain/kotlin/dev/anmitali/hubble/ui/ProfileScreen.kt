@@ -20,12 +20,12 @@ import dev.anmitali.primercompose.component.PrimerCard
 import dev.anmitali.primercompose.icon.Octicons
 
 @Composable
-fun ProfileScreen(client: GitHubClient, onSignOut: () -> Unit) {
+fun ProfileScreen(client: GitHubClient, profile: Remote<User>, onSignOut: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(PrimerTheme.spacing.stack.gap.normal),
     ) {
-        Loading("profile", client::currentUser) { user -> ProfileCard(client, user) }
+        Loading(profile, client::currentUser) { user -> ProfileCard(client, user) }
         PrimerButton(
             onClick = onSignOut,
             text = "Sign out",
