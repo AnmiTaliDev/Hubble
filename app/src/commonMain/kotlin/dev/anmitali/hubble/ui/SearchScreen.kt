@@ -19,6 +19,7 @@ import dev.anmitali.hubble.github.GitHubClient
 import dev.anmitali.primercompose.PrimerTheme
 import dev.anmitali.primercompose.component.PrimerButton
 import dev.anmitali.primercompose.component.PrimerTextField
+import dev.anmitali.primercompose.icon.Octicons
 
 @Composable
 fun SearchScreen(client: GitHubClient, navigator: Navigator) {
@@ -29,7 +30,7 @@ fun SearchScreen(client: GitHubClient, navigator: Navigator) {
 
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
-            modifier = Modifier.padding(horizontal = PrimerTheme.spacing.stack.padding.normal),
+            modifier = Modifier.padding(bottom = PrimerTheme.spacing.stack.padding.normal),
             horizontalArrangement = Arrangement.spacedBy(PrimerTheme.spacing.space.sm),
         ) {
             PrimerTextField(
@@ -37,6 +38,7 @@ fun SearchScreen(client: GitHubClient, navigator: Navigator) {
                 onValueChange = { input = it },
                 modifier = Modifier.weight(1f),
                 placeholder = "Search repositories",
+                leadingIcon = Octicons.Search,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { submit() }),
             )

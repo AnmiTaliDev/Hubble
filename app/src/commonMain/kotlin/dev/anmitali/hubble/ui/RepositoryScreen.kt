@@ -1,15 +1,12 @@
 package dev.anmitali.hubble.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,12 +15,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import dev.anmitali.hubble.github.GitHubClient
-import dev.anmitali.hubble.github.Issue
 import dev.anmitali.hubble.github.Repository
 import dev.anmitali.primercompose.PrimerTheme
 import dev.anmitali.primercompose.component.PrimerButton
-import dev.anmitali.primercompose.component.PrimerButtonVariant
-import dev.anmitali.primercompose.component.PrimerCard
+import dev.anmitali.primercompose.component.PrimerDivider
+import dev.anmitali.primercompose.component.PrimerLabel
+import dev.anmitali.primercompose.component.PrimerNavItem
+import dev.anmitali.primercompose.component.PrimerUnderlineNav
+import dev.anmitali.primercompose.icon.Octicons
 
 private enum class RepositoryTab(val title: String) {
     Readme("README"),
@@ -32,91 +31,56 @@ private enum class RepositoryTab(val title: String) {
 
 @Composable
 fun RepositoryScreen(client: GitHubClient, fullName: String, onBack: () -> Unit) {
-    var tab by remember { mutableStateOf(RepositoryTab.Readme) }
-    val uriHandler = LocalUriHandler.current
-
     Column(modifier = Modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier.padding(PrimerTheme.spacing.stack.padding.normal),
-            verticalArrangement = Arrangement.spacedBy(PrimerTheme.spacing.stack.gap.condensed),
-        ) {
-            PrimerButton(onClick = onBack, text = "Back")
-            AppText(fullName, style = PrimerTheme.typography.title.medium)
+        Header {
+            PrimerButton(onClick = onBack, text = "Back", icon = Octicons.ArrowLeft)
+            AppText(
+                text = fullName,
+                modifier = Modifier.weight(1f),
+                style = PrimerTheme.typography.title.small,
+            )
         }
-        Loading(fullName, { client.repository(fullName) }) { repository ->
-            Column(modifier = Modifier.fillMaxSize()) {
-                RepositorySummary(repository, onOpenInBrowser = { uriHandler.openUri(repository.htmlUrl) })
-                Row(
-                    modifier = Modifier.padding(PrimerTheme.spacing.stack.padding.normal),
-                    horizontalArrangement = Arrangement.spacedBy(PrimerTheme.spacing.space.sm),
-                ) {
-                    RepositoryTab.entries.forEach { entry ->
-                        PrimerButton(
-                            onClick = { tab = entry },
-                            text = entry.title,
-                            variant = if (entry == tab) PrimerButtonVariant.Primary else PrimerButtonVariant.Default,
-                        )
-                    }
-                }
-                when (tab) {
-                    RepositoryTab.Readme -> Loading(RepositoryTab.Readme, { client.readme(fullName) }) { readme ->
-                        ReadmeText(readme)
-                    }
-                    RepositoryTab.Issues -> Loading(RepositoryTab.Issues, { client.openIssues(fullName) }) { issues ->
-                        IssueList(issues, onOpen = uriHandler::openUri)
-                    }
-                }
+        Page(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            Loading(fullName, { client.repository(fullName) }) { repository ->
+                RepositoryContent(client, repository)
             }
         }
     }
 }
 
 @Composable
-private fun RepositorySummary(repository: Repository, onOpenInBrowser: () -> Unit) {
+private fun RepositoryContent(client: GitHubClient, repository: Repository) {
+    var tab by remember { mutableStateOf(RepositoryTab.Readme) }
+    val uriHandler = LocalUriHandler.current
+
     Column(
-        modifier = Modifier.padding(horizontal = PrimerTheme.spacing.stack.padding.normal),
-        verticalArrangement = Arrangement.spacedBy(PrimerTheme.spacing.stack.gap.condensed),
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(PrimerTheme.spacing.stack.gap.normal),
     ) {
-        repository.description?.let { AppText(it) }
-        RepositoryLabels(repository)
-        PrimerButton(onClick = onOpenInBrowser, text = "Open in browser")
-    }
-}
-
-@Composable
-private fun ReadmeText(readme: String?) {
-    if (readme == null) {
-        EmptyMessage("No README")
-        return
-    }
-    val lines = remember(readme) { readme.lines() }
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(PrimerTheme.spacing.stack.padding.normal),
-    ) {
-        items(lines) { AppText(it) }
-    }
-}
-
-@Composable
-private fun IssueList(issues: List<Issue>, onOpen: (String) -> Unit) {
-    if (issues.isEmpty()) {
-        EmptyMessage("No open issues")
-        return
-    }
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(PrimerTheme.spacing.stack.padding.normal),
-        verticalArrangement = Arrangement.spacedBy(PrimerTheme.spacing.stack.gap.condensed),
-    ) {
-        items(issues, key = { it.number }) { issue ->
-            PrimerCard(modifier = Modifier.fillMaxWidth().clickable { onOpen(issue.htmlUrl) }) {
-                AppText(issue.title, style = PrimerTheme.typography.title.small)
-                AppText(
-                    text = listOfNotNull("#${issue.number}", issue.user?.login).joinToString(" by "),
-                    style = PrimerTheme.typography.caption,
-                    color = PrimerTheme.colorScheme.fgColorMuted,
-                )
+        PrimerLabel(if (repository.private) "Private" else "Public")
+        repository.description?.let { AppText(it, style = PrimerTheme.typography.body.large) }
+        RepositoryMeta(repository)
+        PrimerButton(
+            onClick = { uriHandler.openUri(repository.htmlUrl) },
+            text = "Open in browser",
+            icon = Octicons.LinkExternal,
+        )
+        Column {
+            PrimerUnderlineNav(
+                items = RepositoryTab.entries.map {
+                    PrimerNavItem(it.title, if (it == RepositoryTab.Readme) Octicons.Book else Octicons.IssueOpened)
+                },
+                selectedIndex = tab.ordinal,
+                onSelect = { tab = RepositoryTab.entries[it] },
+            )
+            PrimerDivider()
+        }
+        when (tab) {
+            RepositoryTab.Readme -> Loading(RepositoryTab.Readme, { client.readme(repository.fullName) }) {
+                Readme(it)
+            }
+            RepositoryTab.Issues -> Loading(RepositoryTab.Issues, { client.openIssues(repository.fullName) }) {
+                IssueList(it, onOpen = uriHandler::openUri)
             }
         }
     }
