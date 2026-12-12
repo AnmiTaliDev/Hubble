@@ -70,7 +70,7 @@ class GitHubClient(
             header(HttpHeaders.Authorization, "Bearer $token")
             header(HttpHeaders.UserAgent, "Hubble")
             setBody(TextContent(PINNED_QUERY, ContentType.Application.Json))
-        }.also { if (it.status == HttpStatusCode.Unauthorized) onUnauthorized() }.decode()
+        }.decode()
         return requireNotNull(response.data) { "GitHub did not return pinned repositories" }.viewer.pinnedItems.nodes
     }
 
@@ -89,7 +89,7 @@ class GitHubClient(
             parameter("per_page", PAGE_SIZE)
             query.forEach { (name, value) -> parameter(name, value) }
         }
-        if (response.status == HttpStatusCode.Unauthorized) onUnauthorized()
+        if (response.status == HttpStatusCode.Unauthorized && path == "/user") onUnauthorized()
         return response
     }
 }
