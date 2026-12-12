@@ -5,6 +5,7 @@ import io.ktor.client.request.accept
 import io.ktor.client.request.forms.submitForm
 import io.ktor.http.ContentType
 import io.ktor.http.parameters
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.delay
 
 private const val SLOW_DOWN_SECONDS = 5
@@ -22,18 +23,29 @@ suspend fun requestDeviceCode(http: HttpClient): DeviceCode =
 
 suspend fun awaitAccessToken(http: HttpClient, code: DeviceCode): String {
     var interval = code.interval
+    var waited = 0
     while (true) {
         delay(interval * 1000L)
-        val response: AccessTokenResponse = http.submitForm(
-            url = "https://github.com/login/oauth/access_token",
-            formParameters = parameters {
-                append("client_id", GITHUB_CLIENT_ID)
-                append("device_code", code.deviceCode)
-                append("grant_type", "urn:ietf:params:oauth:grant-type:device_code")
-            },
-        ) {
-            accept(ContentType.Application.Json)
-        }.decode()
+        waited += interval
+        val response: AccessTokenResponse = try {
+            http.submitForm(
+                url = "https://github.com/login/oauth/access_token",
+                formParameters = parameters {
+                    append("client_id", GITHUB_CLIENT_ID)
+                    append("device_code", code.deviceCode)
+                    append("grant_type", "urn:ietf:params:oauth:grant-type:device_code")
+                },
+            ) {
+                accept(ContentType.Application.Json)
+            }.decode()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: GitHubException) {
+            throw e
+        } catch (e: Exception) {
+            if (waited >= code.expiresIn) throw e
+            continue
+        }
 
         response.accessToken?.let { return it }
         when (response.error) {
