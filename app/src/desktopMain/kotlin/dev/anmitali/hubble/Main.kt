@@ -1,12 +1,15 @@
 package dev.anmitali.hubble
 
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.res.loadImageBitmap
+import androidx.compose.ui.res.useResource
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
@@ -18,6 +21,7 @@ fun main() = application {
     Window(
         onCloseRequest = ::exitApplication,
         title = "Hubble",
+        icon = remember { useResource("icon.png", ::loadImageBitmap).let(::BitmapPainter) },
         state = rememberWindowState(size = DpSize(1200.dp, 800.dp)),
         onKeyEvent = { event -> handleShortcut(event, navigator) },
     ) {

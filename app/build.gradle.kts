@@ -46,6 +46,9 @@ compose.desktop {
             targetFormats(TargetFormat.Deb, TargetFormat.Rpm)
             packageName = "hubble"
             packageVersion = "0.1.0"
+            linux {
+                iconFile.set(project.file("src/desktopMain/resources/icon.png"))
+            }
         }
     }
 }
