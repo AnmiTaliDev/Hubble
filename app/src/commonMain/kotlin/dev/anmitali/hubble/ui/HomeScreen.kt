@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.anmitali.hubble.HomeTab
 import dev.anmitali.hubble.Navigator
+import dev.anmitali.hubble.Settings
 import dev.anmitali.hubble.github.GitHubClient
 import dev.anmitali.hubble.github.Repository
 
@@ -22,7 +23,13 @@ private val WIDE_LAYOUT_WIDTH = 840.dp
 private val LIST_PANE_WIDTH = 272.dp
 
 @Composable
-fun HomeScreen(client: GitHubClient, navigator: Navigator, onSignOut: () -> Unit) {
+fun HomeScreen(
+    client: GitHubClient,
+    navigator: Navigator,
+    settings: Settings,
+    onSettingsChange: (Settings) -> Unit,
+    onSignOut: () -> Unit,
+) {
     val data = remember(client) { HomeData() }
     val ownList = remember(client) { LazyListState() }
     val found = remember(client, navigator.searchQuery) { Remote<List<Repository>>() }
@@ -48,7 +55,10 @@ fun HomeScreen(client: GitHubClient, navigator: Navigator, onSignOut: () -> Unit
             HomeTab.Issues -> Page(modifier = Modifier.verticalScroll(rememberScrollState())) {
                 Loading(data.inbox, client::inbox) { InboxList(it, onOpen = navigator::open) }
             }
-            HomeTab.Profile -> Page { ProfileScreen(client, data.profile, onSignOut) }
+            HomeTab.Profile -> Page {
+                ProfileScreen(client, data.profile, onOpenSettings = { navigator.select(HomeTab.Settings) }, onSignOut)
+            }
+            HomeTab.Settings -> Page { SettingsScreen(settings, onSettingsChange) }
             HomeTab.Repositories, HomeTab.Search -> Column(modifier = Modifier.fillMaxSize()) { list() }
         }
     }

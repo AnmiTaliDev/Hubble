@@ -10,4 +10,5 @@ fun HomeTab.icon(): ImageVector = when (this) {
     HomeTab.Issues -> Octicons.IssueOpened
     HomeTab.Search -> Octicons.Search
     HomeTab.Profile -> Octicons.Person
+    HomeTab.Settings -> Octicons.Gear
 }

@@ -32,8 +32,8 @@ fun main() = application {
             navigator = navigator,
             initialToken = initialToken,
             onTokenChange = ::writeToken,
-            initialGuideSeen = remember { readGuideSeen() },
-            onGuideSeen = ::writeGuideSeen,
+            initialSettings = remember { readSettings() },
+            onSettingsChange = ::writeSettings,
         )
     }
 }

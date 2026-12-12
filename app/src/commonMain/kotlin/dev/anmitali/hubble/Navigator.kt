@@ -10,6 +10,7 @@ enum class HomeTab(val title: String) {
     Issues("Issues"),
     Search("Search"),
     Profile("Profile"),
+    Settings("Settings"),
 }
 
 class Navigator {
