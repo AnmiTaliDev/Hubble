@@ -6,7 +6,7 @@
 
 ## About
 
-Unofficial read-only GitHub client for Android and desktop.
+Unofficial GitHub client for Android and desktop.
 
 ## Dependencies
 
