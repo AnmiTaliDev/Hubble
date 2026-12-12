@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 
 private const val TOKEN_KEY = "token"
+private const val GUIDE_KEY = "guide_seen"
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -23,6 +24,8 @@ class MainActivity : ComponentActivity() {
                 navigator = navigator,
                 initialToken = preferences.getString(TOKEN_KEY, null),
                 onTokenChange = { token -> preferences.edit().putString(TOKEN_KEY, token).apply() },
+                initialGuideSeen = preferences.getBoolean(GUIDE_KEY, false),
+                onGuideSeen = { preferences.edit().putBoolean(GUIDE_KEY, true).apply() },
                 contentModifier = Modifier.safeDrawingPadding(),
             )
         }
